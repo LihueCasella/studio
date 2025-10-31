@@ -1,20 +1,41 @@
 "use client";
 
 import { useState } from 'react';
-import { initialUser, ITEMS } from '@/lib/data';
+import { initialUser, ITEMS, getXpToNextLevel } from '@/lib/data';
 import type { User, Item } from '@/lib/types';
 import ProfilePanel from '@/components/dashboard/profile-panel';
 import InventoryPanel from '@/components/dashboard/inventory-panel';
 import ActionsPanel from '@/components/dashboard/actions-panel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useToast } from "@/hooks/use-toast";
+import { PartyPopper } from "lucide-react";
 
 export default function Dashboard() {
   const [user, setUser] = useState<User>(initialUser);
   const [logs, setLogs] = useState<string[]>(['Welcome to EconoQuest!']);
+  const { toast } = useToast();
 
   const addLog = (message: string) => {
     setLogs(prev => [message, ...prev.slice(0, 9)]);
+  };
+
+  const handleAction = (result: any) => {
+    if (Array.isArray(result.messages)) {
+      result.messages.forEach(addLog);
+    } else {
+      addLog(result.message);
+    }
+    if (result.updatedUser) {
+      setUser(result.updatedUser);
+    }
+    if (result.levelUp) {
+      toast({
+        title: "Level Up!",
+        description: `You are now level ${result.levelUp.newLevel}! Your health has been restored.`,
+      });
+      addLog(`Congratulations! You've reached level ${result.levelUp.newLevel}!`);
+    }
   };
 
   const equippedItems: Record<string, Item> = Object.entries(user.equipment).reduce((acc, [slot, itemId]) => {
@@ -33,11 +54,11 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <ActionsPanel user={user} setUser={setUser} addLog={addLog} />
+          <ActionsPanel user={user} onActionComplete={handleAction} />
         </div>
         <div className="space-y-6">
           <ProfilePanel user={user} />
-          <InventoryPanel user={user} equippedItems={equippedItems} />
+          <InventoryPanel user={user} equippedItems={equippedItems} onActionComplete={handleAction} />
           <Card>
             <CardHeader>
               <CardTitle>Activity Log</CardTitle>

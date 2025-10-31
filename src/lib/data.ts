@@ -1,9 +1,10 @@
-import type { User, Item, Recipe, Zone, Dungeon } from './types';
-import { Sword, Pickaxe, Shield, Axe, Fish, CookingPot, Footprints, Anchor } from 'lucide-react';
+import type { User, Item, Recipe, Zone, Dungeon, Quest } from './types';
+import { Sword, Pickaxe, Shield, Axe, Anchor, CookingPot, Scroll, Diamond } from 'lucide-react';
 
-// TIER HELPERS
+// --- HELPERS ---
 const TIER_NAMES = ['Novice', 'Steel', 'Mithril', 'Obsidian', 'Dragon', 'Divine'];
 const getTierName = (tier: number) => TIER_NAMES[tier - 1] || '';
+export const getXpToNextLevel = (level: number) => Math.floor(100 * Math.pow(level, 1.5));
 
 // --- ITEMS ---
 export const ITEMS: Record<string, Item> = {
@@ -15,6 +16,7 @@ export const ITEMS: Record<string, Item> = {
   'algae': { id: 'algae', name: 'Algae', type: 'raw_material', sellPrice: 1, description: 'Slimy but useful.' },
   'basic_leather': { id: 'basic_leather', name: 'Basic Leather', type: 'raw_material', sellPrice: 2, description: 'A simple piece of hide.' },
   'claw': { id: 'claw', name: 'Claw', type: 'raw_material', sellPrice: 3, description: 'A sharp claw.' },
+  'shadow_fragment': { id: 'shadow_fragment', name: 'Shadow Fragment', type: 'quest', sellPrice: 0, description: 'A pulsating shard dropped by powerful foes.', icon: Diamond },
 
   // --- T2 Materials (Steel) ---
   'hard_wood': { id: 'hard_wood', name: 'Hard Wood', type: 'raw_material', sellPrice: 5, description: 'A sturdy type of wood.' },
@@ -51,20 +53,20 @@ export const ITEMS: Record<string, Item> = {
 // --- RECIPES ---
 export const RECIPES: Record<string, Recipe> = {
   // Processed
-  'r_silver_ingot': { id: 'r_silver_ingot', name: 'Smelt Silver Ingot', resultId: 'silver_ingot', resultQuantity: 1, requirements: { 'silver_ore': 2 }, craftingToolId: 'furnace' },
-  'r_steel_ingot': { id: 'r_steel_ingot', name: 'Smelt Steel Ingot', resultId: 'steel_ingot', resultQuantity: 1, requirements: { 'iron_ore': 2, 'wood': 1 }, craftingToolId: 'furnace' },
-  'r_leather_strip': { id: 'r_leather_strip', name: 'Craft Leather Strip', resultId: 'leather_strip', resultQuantity: 1, requirements: { 'basic_leather': 1 }, craftingToolId: 'workbench' },
+  'r_silver_ingot': { id: 'r_silver_ingot', name: 'Smelt Silver Ingot', resultId: 'silver_ingot', resultQuantity: 1, requirements: { 'silver_ore': 2 }, craftingToolId: 'furnace', levelRequired: 1 },
+  'r_steel_ingot': { id: 'r_steel_ingot', name: 'Smelt Steel Ingot', resultId: 'steel_ingot', resultQuantity: 1, requirements: { 'iron_ore': 2, 'wood': 1 }, craftingToolId: 'furnace', levelRequired: 8 },
+  'r_leather_strip': { id: 'r_leather_strip', name: 'Craft Leather Strip', resultId: 'leather_strip', resultQuantity: 1, requirements: { 'basic_leather': 1 }, craftingToolId: 'workbench', levelRequired: 1 },
   // T1 Equipment
-  'r_novice_sword': { id: 'r_novice_sword', name: 'Craft Novice Sword', resultId: 'novice_sword', resultQuantity: 1, requirements: { 'stone': 5, 'wood': 2 }, craftingToolId: 'workbench' },
-  'r_novice_armor': { id: 'r_novice_armor', name: 'Craft Novice Armor', resultId: 'novice_armor', resultQuantity: 1, requirements: { 'basic_leather': 5, 'claw': 2 }, craftingToolId: 'workbench' },
+  'r_novice_sword': { id: 'r_novice_sword', name: 'Craft Novice Sword', resultId: 'novice_sword', resultQuantity: 1, requirements: { 'stone': 5, 'wood': 2 }, craftingToolId: 'workbench', levelRequired: 1 },
+  'r_novice_armor': { id: 'r_novice_armor', name: 'Craft Novice Armor', resultId: 'novice_armor', resultQuantity: 1, requirements: { 'basic_leather': 5, 'claw': 2 }, craftingToolId: 'workbench', levelRequired: 1 },
   // T2 Tools
-  'r_steel_pickaxe': { id: 'r_steel_pickaxe', name: 'Craft Steel Pickaxe', resultId: 'steel_pickaxe', resultQuantity: 1, requirements: { 'steel_ingot': 3, 'hard_wood': 2 }, craftingToolId: 'anvil' },
-  'r_steel_axe': { id: 'r_steel_axe', name: 'Craft Steel Axe', resultId: 'steel_axe', resultQuantity: 1, requirements: { 'steel_ingot': 2, 'hard_wood': 3 }, craftingToolId: 'anvil' },
-  'r_steel_rod': { id: 'r_steel_rod', name: 'Craft Steel Rod', resultId: 'steel_rod', resultQuantity: 1, requirements: { 'hard_wood': 5, 'algae': 5 }, craftingToolId: 'workbench' },
-  'r_steel_knife': { id: 'r_steel_knife', name: 'Craft Steel Knife', resultId: 'steel_knife', resultQuantity: 1, requirements: { 'steel_ingot': 2, 'claw': 5 }, craftingToolId: 'anvil' },
+  'r_steel_pickaxe': { id: 'r_steel_pickaxe', name: 'Craft Steel Pickaxe', resultId: 'steel_pickaxe', resultQuantity: 1, requirements: { 'steel_ingot': 3, 'hard_wood': 2 }, craftingToolId: 'anvil', levelRequired: 10 },
+  'r_steel_axe': { id: 'r_steel_axe', name: 'Craft Steel Axe', resultId: 'steel_axe', resultQuantity: 1, requirements: { 'steel_ingot': 2, 'hard_wood': 3 }, craftingToolId: 'anvil', levelRequired: 10 },
+  'r_steel_rod': { id: 'r_steel_rod', name: 'Craft Steel Rod', resultId: 'steel_rod', resultQuantity: 1, requirements: { 'hard_wood': 5, 'algae': 5 }, craftingToolId: 'workbench', levelRequired: 10 },
+  'r_steel_knife': { id: 'r_steel_knife', name: 'Craft Steel Knife', resultId: 'steel_knife', resultQuantity: 1, requirements: { 'steel_ingot': 2, 'claw': 5 }, craftingToolId: 'anvil', levelRequired: 10 },
   // T2 Combat
-  'r_steel_sword': { id: 'r_steel_sword', name: 'Craft Steel Sword', resultId: 'steel_sword', resultQuantity: 1, requirements: { 'steel_ingot': 5, 'leather_strip': 2 }, craftingToolId: 'anvil' },
-  'r_steel_armor': { id: 'r_steel_armor', name: 'Craft Steel Armor', resultId: 'steel_armor', resultQuantity: 1, requirements: { 'steel_ingot': 8, 'tough_leather': 3 }, craftingToolId: 'anvil' },
+  'r_steel_sword': { id: 'r_steel_sword', name: 'Craft Steel Sword', resultId: 'steel_sword', resultQuantity: 1, requirements: { 'steel_ingot': 5, 'leather_strip': 2 }, craftingToolId: 'anvil', levelRequired: 10 },
+  'r_steel_armor': { id: 'r_steel_armor', name: 'Craft Steel Armor', resultId: 'steel_armor', resultQuantity: 1, requirements: { 'steel_ingot': 8, 'tough_leather': 3 }, craftingToolId: 'anvil', levelRequired: 10 },
 };
 
 // Dynamically generate Tiers 3-6
@@ -75,20 +77,21 @@ for (let i = 3; i <= 6; i++) {
   const prevTierName = getTierName(prevTier);
   const metal_ingot = `${tierName.toLowerCase()}_ingot`;
   const prev_metal_ingot = `${prevTierName.toLowerCase()}_ingot`;
+  const levelReq = 10 + (tier - 2) * 8; // T3: 18, T4: 26, etc.
 
   // Materials
   ITEMS[`${tierName.toLowerCase()}_ore`] = { id: `${tierName.toLowerCase()}_ore`, name: `${tierName} Ore`, type: 'raw_material', sellPrice: 5 * Math.pow(3, tier - 2), description: `An ore of ${tierName}.` };
   ITEMS[metal_ingot] = { id: metal_ingot, name: `${tierName} Ingot`, type: 'raw_material', sellPrice: 10 * Math.pow(3, tier - 2), description: `A bar of ${tierName}.` };
   
   // Recipes - Ingots
-  RECIPES[`r_${metal_ingot}`] = { id: `r_${metal_ingot}`, name: `Smelt ${tierName} Ingot`, resultId: metal_ingot, resultQuantity: 1, requirements: { [`${tierName.toLowerCase()}_ore`]: 2 }, craftingToolId: 'furnace' };
+  RECIPES[`r_${metal_ingot}`] = { id: `r_${metal_ingot}`, name: `Smelt ${tierName} Ingot`, resultId: metal_ingot, resultQuantity: 1, requirements: { [`${tierName.toLowerCase()}_ore`]: 2 }, craftingToolId: 'furnace', levelRequired: levelReq - 2 };
   
   // Tools
   const toolTypes: any[] = [['pickaxe', Pickaxe, 'mining'], ['axe', Axe, 'woodcutting'], ['rod', Anchor, 'fishing'], ['knife', CookingPot, 'hunting']];
   toolTypes.forEach(([tool, icon, activity]) => {
     const toolId = `${tierName.toLowerCase()}_${tool}`;
     ITEMS[toolId] = { id: toolId, name: `${tierName} ${tool.charAt(0).toUpperCase() + tool.slice(1)}`, type: 'tool', sellPrice: 50 * Math.pow(4, tier - 2), description: `A ${tierName} ${tool}.`, tier, icon, activity };
-    RECIPES[`r_${toolId}`] = { id: `r_${toolId}`, name: `Craft ${tierName} ${tool.charAt(0).toUpperCase() + tool.slice(1)}`, resultId: toolId, resultQuantity: 1, requirements: { [metal_ingot]: 3, [`${prevTierName.toLowerCase()}_ingot`]: 2 }, craftingToolId: 'anvil' };
+    RECIPES[`r_${toolId}`] = { id: `r_${toolId}`, name: `Craft ${tierName} ${tool.charAt(0).toUpperCase() + tool.slice(1)}`, resultId: toolId, resultQuantity: 1, requirements: { [metal_ingot]: 3, [`${prevTierName.toLowerCase()}_ingot`]: 2 }, craftingToolId: 'anvil', levelRequired: levelReq };
   });
 
   // Weapons & Armor
@@ -96,26 +99,12 @@ for (let i = 3; i <= 6; i++) {
   const armorId = `${tierName.toLowerCase()}_armor`;
   ITEMS[swordId] = { id: swordId, name: `${tierName} Sword`, type: 'weapon', sellPrice: 100 * Math.pow(4, tier - 2), description: `A ${tierName} sword.`, tier, damage: 10 + 15 * (tier - 1), icon: Sword };
   ITEMS[armorId] = { id: armorId, name: `${tierName} Armor`, type: 'armor', sellPrice: 120 * Math.pow(4, tier - 2), description: `A ${tierName} armor.`, tier, defense: 5 + 10 * (tier - 1), icon: Shield };
-  RECIPES[`r_${swordId}`] = { id: `r_${swordId}`, name: `Craft ${tierName} Sword`, resultId: swordId, resultQuantity: 1, requirements: { [metal_ingot]: 5, [prev_metal_ingot]: 2 }, craftingToolId: 'anvil' };
-  RECIPES[`r_${armorId}`] = { id: `r_${armorId}`, name: `Craft ${tierName} Armor`, resultId: armorId, resultQuantity: 1, requirements: { [metal_ingot]: 8, [prev_metal_ingot]: 3 }, craftingToolId: 'anvil' };
+  RECIPES[`r_${swordId}`] = { id: `r_${swordId}`, name: `Craft ${tierName} Sword`, resultId: swordId, resultQuantity: 1, requirements: { [metal_ingot]: 5, [prev_metal_ingot]: 2 }, craftingToolId: 'anvil', levelRequired: levelReq };
+  RECIPES[`r_${armorId}`] = { id: `r_${armorId}`, name: `Craft ${tierName} Armor`, resultId: armorId, resultQuantity: 1, requirements: { [metal_ingot]: 8, [prev_metal_ingot]: 3 }, craftingToolId: 'anvil', levelRequired: levelReq };
 }
 
 // --- ZONES ---
 export const ZONES: Record<string, Zone> = {};
-
-const activities: any[] = ['mining', 'woodcutting', 'fishing', 'hunting'];
-const toolMap = {
-    mining: 'pickaxe',
-    woodcutting: 'axe',
-    fishing: 'rod',
-    hunting: 'knife'
-};
-const baseItems = {
-    mining: 'stone',
-    woodcutting: 'wood',
-    fishing: 'common_fish',
-    hunting: 'basic_leather'
-};
 const rareItems = {
     mining: ['silver_ore', 'iron_ore', 'mithril_ore', 'obsidian_ore', 'dragon_ore', 'divine_ore'],
     woodcutting: ['hard_wood', 'hard_wood', 'hard_wood', 'hard_wood', 'hard_wood', 'hard_wood'], // Placeholder
@@ -123,41 +112,42 @@ const rareItems = {
     hunting: ['tough_leather', 'tough_leather', 'tough_leather', 'tough_leather', 'tough_leather', 'tough_leather'] // Placeholder
 };
 
-
 for (let i = 1; i <= 27; i++) {
   const zoneId = `z${i}`;
   const toolTier = Math.ceil(i / 3);
   const toolTierName = getTierName(toolTier);
+  const levelRequired = Math.max(1, (toolTier - 1) * 5); // Z1: 1, Z4: 6, Z7: 11...
 
   ZONES[zoneId] = {
     id: zoneId,
     name: `Area ${i}`,
     level: i,
+    levelRequired: levelRequired,
     activities: {
       mining: {
         toolRequiredId: `${toolTierName.toLowerCase()}_pickaxe`,
-        baseItem: baseItems.mining,
+        baseItem: 'stone',
         rareItem: rareItems.mining[toolTier - 1],
         rareChance: 0.01 * (i - (toolTier - 1) * 3 + 1),
       },
       woodcutting: {
         toolRequiredId: `${toolTierName.toLowerCase()}_axe`,
-        baseItem: baseItems.woodcutting,
+        baseItem: 'wood',
         rareItem: rareItems.woodcutting[toolTier - 1],
         rareChance: 0.01 * (i - (toolTier - 1) * 3 + 1),
       },
       fishing: {
         toolRequiredId: `${toolTierName.toLowerCase()}_rod`,
-        baseItem: baseItems.fishing,
+        baseItem: 'common_fish',
         rareItem: rareItems.fishing[toolTier - 1],
         rareChance: 0.01 * (i - (toolTier - 1) * 3 + 1),
       },
       hunting: {
         toolRequiredId: `${toolTierName.toLowerCase()}_knife`,
-        baseItem: baseItems.hunting,
+        baseItem: 'basic_leather',
         rareItem: rareItems.hunting[toolTier - 1],
         rareChance: 0.01 * (i - (toolTier - 1) * 3 + 1),
-        riskChance: 0.02 * i,
+        riskChance: 0.01 + (0.01 * i), // Scales from 2% up to 28%
       },
     },
   };
@@ -168,25 +158,71 @@ export const DUNGEONS: Record<string, Dungeon> = {};
 
 for (let i = 1; i <= 27; i++) {
     const dungeonId = `d${i}`;
-    const weaponTier = Math.ceil(i / 3); // Dungeons 1-3 need T1, 4-6 need T2 etc.
+    const weaponTier = Math.ceil(i / 3);
     const weaponTierName = getTierName(weaponTier);
-    
+    const levelRequired = Math.max(1, (weaponTier - 1) * 5 + 2); // D1: 2, D4: 7, D7: 12...
+
     DUNGEONS[dungeonId] = {
         id: dungeonId,
         name: `Dungeon ${i}`,
         level: i,
+        levelRequired,
         minWeaponId: `${weaponTierName.toLowerCase()}_sword`,
-        enemies: [{ name: `Minion ${i}`, health: 20 + 15 * i, attack: 4 + 3 * i, defense: 1 + i }],
+        enemies: [{ 
+            name: `Minion ${i}`, 
+            health: 20 + 15 * i, 
+            attack: 4 + 3 * i, 
+            defense: 1 + i,
+            questItemDrop: {
+                itemId: 'shadow_fragment',
+                chance: 0.01,
+            }
+        }],
         boss: { name: `Boss ${i}`, health: 60 + 50 * i, attack: 8 + 6 * i, defense: 3 + 2 * i },
+        rewards: {
+            gold: (8 + 6 * i) * 5, // Based on boss attack
+            xp: 50 * i,
+        }
     };
 }
 
+
+// --- QUESTS ---
+export const QUESTS: Record<string, Quest> = {
+    'daily_farm_wood': {
+        id: 'daily_farm_wood',
+        name: 'Wood Scarcity',
+        type: 'daily',
+        objective: 'Gather 50 Soft Wood for the village.',
+        target: { type: 'farm', itemId: 'wood', quantity: 50 },
+        rewards: { xp: 100, gold: 25 },
+    },
+    'daily_farm_stone': {
+        id: 'daily_farm_stone',
+        name: 'Rock Solid',
+        type: 'daily',
+        objective: 'Gather 50 Stone for construction.',
+        target: { type: 'farm', itemId: 'stone', quantity: 50 },
+        rewards: { xp: 100, gold: 25 },
+    },
+    'daily_farm_fish': {
+        id: 'daily_farm_fish',
+        name: 'A Fishy Task',
+        type: 'daily',
+        objective: 'Gather 25 Common Fish for the daily meal.',
+        target: { type: 'farm', itemId: 'common_fish', quantity: 25 },
+        rewards: { xp: 120, gold: 35 },
+    },
+};
 
 // --- INITIAL USER ---
 export const initialUser: User = {
   id: 'user123',
   name: 'Adventurer',
   money: 100,
+  level: 1,
+  xp: 0,
+  xpToNextLevel: getXpToNextLevel(1),
   currentHealth: 100,
   maxHealth: 100,
   inventory: {
@@ -201,4 +237,6 @@ export const initialUser: User = {
     'hunting': 'novice_knife',
     'chest': 'novice_armor',
   },
+  lastLogin: new Date(0).toISOString(),
+  dailyQuestsCompletedToday: 0,
 };
