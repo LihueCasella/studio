@@ -10,6 +10,15 @@ type InventoryPanelProps = {
   equippedItems: Record<string, Item>;
 };
 
+const slotNameMapping: Record<string, string> = {
+  main_hand: "Main Hand",
+  chest: "Chest",
+  mining: "Mining Tool",
+  woodcutting: "Woodcutting Tool",
+  fishing: "Fishing Tool",
+  hunting: "Hunting Tool",
+}
+
 export default function InventoryPanel({ user, equippedItems }: InventoryPanelProps) {
   return (
     <Card>
@@ -25,7 +34,7 @@ export default function InventoryPanel({ user, equippedItems }: InventoryPanelPr
                 <div key={slot} className="flex items-center space-x-2 p-2 bg-secondary rounded-md">
                    {item.icon ? <item.icon className="w-5 h-5 text-accent" /> : <div className="w-5 h-5" />}
                    <div>
-                     <p className="font-medium capitalize">{slot.replace('_', ' ')}</p>
+                     <p className="font-medium capitalize">{slotNameMapping[slot] || slot}</p>
                      <p className="text-muted-foreground">{item.name}</p>
                    </div>
                 </div>

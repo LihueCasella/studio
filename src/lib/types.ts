@@ -8,10 +8,12 @@ export interface User {
   equipment: Record<string, string>; // slot: itemId
 }
 
+export type ActivityType = 'mining' | 'woodcutting' | 'fishing' | 'hunting';
+
 export interface Item {
   id: string;
   name: string;
-  type: 'mining' | 'woodcutting' | 'consumable' | 'raw_material' | 'weapon' | 'armor' | 'tool';
+  type: 'raw_material' | 'weapon' | 'armor' | 'tool';
   sellPrice: number;
   description: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -20,7 +22,8 @@ export interface Item {
   damage?: number;
   defense?: number;
   recipeId?: string;
-  maxZone?: number;
+  // For tools
+  activity?: ActivityType;
 }
 
 export interface Recipe {
@@ -29,24 +32,33 @@ export interface Recipe {
   resultId: string;
   resultQuantity: number;
   requirements: Record<string, number>; // itemId: quantity
-  craftingToolId: string;
+  craftingToolId: string; // e.g. 'anvil', 'workbench'
+}
+
+export interface ZoneActivity {
+  toolRequiredId: string;
+  baseItem: string;
+  rareItem: string;
+  rareChance: number; // Base chance, e.g., 0.01 for 1%
+  riskChance?: number; // Only for hunting
 }
 
 export interface Zone {
   id: string;
   name: string;
-  type: 'mining' | 'woodcutting';
-  levelRequired: number;
-  toolRequiredId: string;
-  baseItem: string;
-  rareItem: string;
-  rareChance: number; // e.g., 0.07 for 7%
-  riskChance: number; // e.g., 0.05 for 5%
+  level: number;
+  activities: {
+    mining: ZoneActivity;
+    woodcutting: ZoneActivity;
+    fishing: ZoneActivity;
+    hunting: ZoneActivity;
+  };
 }
 
 export interface Dungeon {
   id: string;
   name: string;
+  level: number;
   minWeaponId: string;
   enemies: Enemy[];
   boss: Enemy;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from 'react';
-import type { User } from '@/lib/types';
+import type { User, ActivityType } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ZONES, RECIPES, DUNGEONS, ITEMS } from '@/lib/data';
 import { farm, craft, fight } from '@/app/actions';
-import { Leaf, Hammer, Swords, Bot, Loader2 } from 'lucide-react';
+import { Leaf, Hammer, Swords, Bot, Loader2, Axe, Anchor, Footprints, Pickaxe } from 'lucide-react';
 import RecommendationPanel from './recommendation-panel';
 
 type ActionsPanelProps = {
@@ -39,6 +39,22 @@ export default function ActionsPanel({ user, setUser, addLog }: ActionsPanelProp
     });
   };
 
+  const FarmButton = ({ activity }: { activity: ActivityType }) => {
+    const icons: Record<ActivityType, React.ReactNode> = {
+      mining: <Pickaxe className="mr-2 h-4 w-4" />,
+      woodcutting: <Axe className="mr-2 h-4 w-4" />,
+      fishing: <Anchor className="mr-2 h-4 w-4" />,
+      hunting: <Footprints className="mr-2 h-4 w-4" />,
+    };
+
+    return (
+      <Button onClick={() => handleAction(() => farm(user, selectedZone, activity))} disabled={isPending} className="w-full sm:w-auto">
+        {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : icons[activity]}
+        {activity.charAt(0).toUpperCase() + activity.slice(1)}
+      </Button>
+    );
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -48,7 +64,7 @@ export default function ActionsPanel({ user, setUser, addLog }: ActionsPanelProp
       <CardContent>
         <Tabs defaultValue="farm">
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
-            <TabsTrigger value="farm"><Leaf className="mr-0 md:mr-2 h-4 w-4"/><span className="hidden md:inline">Farm</span></TabsTrigger>
+            <TabsTrigger value="farm"><Leaf className="mr-0 md:mr-2 h-4 w-4"/><span className="hidden md:inline">Gather</span></TabsTrigger>
             <TabsTrigger value="craft"><Hammer className="mr-0 md:mr-2 h-4 w-4"/><span className="hidden md:inline">Craft</span></TabsTrigger>
             <TabsTrigger value="combat"><Swords className="mr-0 md:mr-2 h-4 w-4"/><span className="hidden md:inline">Combat</span></TabsTrigger>
             <TabsTrigger value="ai"><Bot className="mr-0 md:mr-2 h-4 w-4"/><span className="hidden md:inline">AI Guide</span></TabsTrigger>
@@ -56,10 +72,10 @@ export default function ActionsPanel({ user, setUser, addLog }: ActionsPanelProp
           
           <TabsContent value="farm" className="mt-4">
             <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">Select a zone to farm for resources. Better tools grant access to new zones.</p>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
+              <p className="text-sm text-muted-foreground">Select a zone and activity. Better tools grant access to new zones.</p>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-2 mb-2">
                 <Select value={selectedZone} onValueChange={setSelectedZone}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full sm:w-[180px]">
                     <SelectValue placeholder="Select a zone" />
                   </SelectTrigger>
                   <SelectContent>
@@ -68,10 +84,12 @@ export default function ActionsPanel({ user, setUser, addLog }: ActionsPanelProp
                     ))}
                   </SelectContent>
                 </Select>
-                <Button onClick={() => handleAction(() => farm(user, selectedZone))} disabled={isPending} className="w-full sm:w-auto">
-                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Farm Zone
-                </Button>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <FarmButton activity="mining" />
+                <FarmButton activity="woodcutting" />
+                <FarmButton activity="fishing" />
+                <FarmButton activity="hunting" />
               </div>
             </div>
           </TabsContent>
@@ -99,7 +117,7 @@ export default function ActionsPanel({ user, setUser, addLog }: ActionsPanelProp
                     <Alert>
                         <AlertTitle>{RECIPES[selectedRecipe].name}</AlertTitle>
                         <AlertDescription>
-                            <p>Result: 1x {ITEMS[RECIPES[selectedRecipe].resultId].name}</p>
+                            <p>Result: {RECIPES[selectedRecipe].resultQuantity}x {ITEMS[RECIPES[selectedRecipe].resultId].name}</p>
                             <p className="font-semibold mt-2">Requirements:</p>
                             <ul className="list-disc pl-5">
                                 {Object.entries(RECIPES[selectedRecipe].requirements).map(([itemId, qty]) => (
